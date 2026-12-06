@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0c13">
+  <meta name="description" content="A local highlight studio for GTA VI and open-world gameplay recordings.">
+  <title>Aftercut Studio · Gameplay Highlight Editor</title>
+  <link rel="icon" href="/static/aftercut.png" type="image/png">
+  <link rel="stylesheet" href="/static/studio.css">
+  <script defer src="/static/studio.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Aftercut Studio home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>AFTERCUT<span class="brand-accent">.</span><small>STUDIO</small></span>
+      </a>
+      <nav aria-label="Workspace">
+        <a class="nav-link current" href="#workspace"><span class="nav-icon" aria-hidden="true">▧</span> Studio</a>
+        <button id="history-open" class="nav-link" type="button"><span class="nav-icon" aria-hidden="true">▤</span> Recordings</button>
+      </nav>
+      <span id="local-status" class="local-status"><i></i> LOCAL STUDIO</span>
+    </div>
+  </header>
+  <main class="main-shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="hero-label"><span></span> GAMEPLAY CLIP STUDIO</div>
+        <h1 id="hero-title">OWN THE<br><em>REPLAY.</em></h1>
+        <p>Paste a YouTube link. Get vertical highlights,<br class="desktop-break"> captions, and ready-to-download clips.</p>
+        <div class="hero-actions">
+          <button id="hero-import" class="button primary" type="button"><span class="icon import-icon" aria-hidden="true"></span> Paste YouTube link</button>
+          <button id="demo-button" class="button hero-secondary" type="button"><span class="play-icon" aria-hidden="true"></span> Try sample</button>
+        </div>
+      </div>
+      <div class="viewframe" aria-hidden="true">
+        <div class="viewframe-label"><span></span> VERTICAL FRAME</div>
+        <div class="viewframe-ratio">9:16</div>
+      </div>
+      <span class="art-credit">ORIGINAL CONCEPT ART</span>
+    </section>
+
+    <section id="workspace" aria-labelledby="workspace-title" class="workspace">
+      <div class="section-heading">
+        <div class="heading-group"><i class="section-mark" aria-hidden="true"></i><h2 id="workspace-title">Clip workspace</h2></div>
+        <span class="section-meta"><span aria-hidden="true">◈</span> LOCAL PROCESSING</span>
+      </div>
+      <div class="workspace-grid">
+        <section class="panel ingest-panel" aria-labelledby="ingest-title">
+          <div class="panel-heading">
+            <div class="panel-icon ingest-icon" aria-hidden="true"><span class="icon import-icon"></span></div>
+            <div><h3 id="ingest-title">YouTube to highlights</h3><p>Paste a link and let Aftercut do the rest.</p></div>
+          </div>
+          <form id="youtube-form" class="youtube-form">
+            <label for="youtube-url">YouTube video link</label>
+            <input id="youtube-url" type="text" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." required autocomplete="off" maxlength="2000">
+            <button id="youtube-button" class="button primary" type="submit">Create clips automatically ↗</button>
+            <small>Use your videos or recordings you have permission to reuse.</small>
+          </form>
+          <details class="local-import"><summary>Or upload a recording from this PC</summary>
+          <input id="video-input" type="file" accept=".mp4,.mov,.mkv,.webm,.m4v,video/mp4,video/quicktime,video/webm,video/x-matroska" hidden>
+          <button id="dropzone" type="button" class="dropzone">
+            <span class="drop-icon"><span class="icon import-icon" aria-hidden="true"></span></span>
+            <strong id="drop-title">Drop your recording here</strong>
+            <span id="drop-tip"><b>Browse files</b> or drag and drop</span>
+            <small id="drop-types">MP4, MOV, MKV, WebM, M4V · Up to 8 GB</small>
+          </button>
+          </details>
+          <div class="settings">
+            <label>Highlight focus
+              <select id="profile"><option value="balanced">Balanced</option><option value="action">Fast action</option><option value="reactions">Audio reactions</option></select>
+            </label>
+            <label>Clip length
+              <select id="clip-length"><option value="8">8 sec</option><option value="12" selected>12 sec</option><option value="18">18 sec</option><option value="25">25 sec</option><option value="40">40 sec</option><option value="60">60 sec</option></select>
+            </label>
+            <label>Max clips
+              <select id="clip-count"><option value="1">1 clip</option><option value="2">2 clips</option><option value="3" selected>3 clips</option><option value="4">4 clips</option><option value="6">6 clips</option></select>
+            </label>
+          </div>
+          <div class="caption-option">
+            <label class="switch-label"><input id="auto-captions" type="checkbox" checked><span class="switch-ui" aria-hidden="true"></span><span>Auto captions</span></label>
+            <span id="caption-capability">English speech · local Whisper</span>
+          </div>
+          <button id="analyze-button" type="button" class="button primary analyze-button" disabled><span class="spark" aria-hidden="true">✧</span> Analyze recording <span class="button-arrow" aria-hidden="true">↗</span></button>
+          <div id="operation" class="operation" role="status" aria-live="polite" hidden>
+            <div><span id="operation-label"></span><strong id="operation-percent"></strong></div>
+            <progress id="operation-progress" max="100" value="0"></progress>
+          </div>
+          <p id="upload-error" class="error-text" role="alert" hidden></p>
+        </section>
+
+        <section class="panel preview-panel" aria-labelledby="preview-title">
+          <div class="panel-heading preview-heading">
+            <div class="panel-icon preview-icon" aria-hidden="true"><span class="frame-icon"></span></div>
+            <div><h3 id="preview-title">Vertical preview</h3><p id="preview-subtitle">Review your best moments in 9:16.</p></div>
+            <span class="ratio-tag">9:16</span>
+          </div>
+          <div id="preview-empty" class="preview-empty">
+            <div class="empty-glow"></div>
+            <div class="portrait-placeholder" aria-hidden="true"><i class="focus-cross"></i><i class="preview-guides"></i></div>
+            <div class="empty-message"><strong>Waiting for footage</strong><p>Import a recording or try the sample.</p></div>
+          </div>
+          <div id="player-stage" class="player-stage" hidden>
+            <video id="player" controls playsinline preload="metadata" aria-label="Selected highlight preview"></video>
+          </div>
+          <div id="timeline" class="timeline" hidden>
+            <div><span>Recording activity</span><small id="timeline-duration"></small></div>
+            <canvas id="activity-chart" height="44" role="img" aria-label="Motion and audio activity over the recording"></canvas>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="highlights" class="highlights" aria-labelledby="highlights-title" hidden>
+      <div class="section-heading">
+        <div class="heading-group"><i class="section-mark" aria-hidden="true"></i><h2 id="highlights-title">Detected highlights</h2></div>
+        <span id="highlight-count" class="section-meta"></span>
+      </div>
+      <div id="clip-list" class="clip-list"></div>
+      <div class="panel edit-panel">
+        <div class="panel-heading edit-heading">
+          <div class="panel-icon preview-icon" aria-hidden="true"><span class="frame-icon"></span></div>
+          <div><h3>Edit &amp; export</h3><p id="edit-description"></p></div>
+        </div>
+        <div class="edit-grid">
+          <label for="trim-start">In point (sec)<input type="number" id="trim-start" step="0.001" min="0"></label>
+          <label for="trim-end">Out point (sec)<input type="number" id="trim-end" step="0.001" min="0"></label>
+          <label>Reframe<select id="reframe-mode"><option value="auto">Follow motion</option><option value="center">Center crop</option><option value="manual">Manual position</option><option value="fit">Fit with blurred fill</option></select></label>
+          <label>Export size<select id="quality"><option value="1080">1080 × 1920</option><option value="720">720 × 1280</option></select></label>
+        </div>
+        <label id="pan-control" class="pan-control" hidden>Horizontal position <input id="pan" type="range" min="0" max="100" value="50"></label>
+        <details class="caption-editor">
+          <summary>Edit captions</summary>
+          <p id="caption-note"></p>
+          <label for="caption-srt">SRT captions, timed from the start of the selected clip</label>
+          <textarea id="caption-srt" rows="6" maxlength="14000" placeholder="1&#10;00:00:00,000 --> 00:00:02,000&#10;Caption text"></textarea>
+          <label class="switch-label"><input id="burn" type="checkbox" checked><span class="switch-ui" aria-hidden="true"></span><span>Burn captions into video</span></label>
+        </details>
+        <div class="export-actions">
+          <button id="refresh-preview" class="button secondary" type="button">Update preview</button>
+          <button id="export-button" class="button primary" type="button"><span aria-hidden="true">↓</span> Render MP4</button>
+          <a id="download-mp4" class="button download-button" download hidden>Download MP4 ↓</a>
+          <a id="download-srt" class="button secondary" download hidden>Download SRT ↓</a>
+        </div>
+        <p id="render-status" role="status"></p>
+        <p id="render-error" class="error-text" role="alert" hidden></p>
+      </div>
+    </section>
+    <footer>
+      <span class="footer-brand">AFTERCUT<span>.</span> STUDIO</span>
+      <span>Unofficial GTA VI creator workflow <i></i> Recordings stay on this PC</span>
+    </footer>
+  </main>
+
+  <dialog id="history-dialog">
+    <div class="dialog-header"><h2>Recordings</h2><button id="history-close" class="button secondary" type="button" aria-label="Close recordings">×</button></div>
+    <div id="history-list" class="history-list"></div>
+  </dialog>
+</body>
+</html>

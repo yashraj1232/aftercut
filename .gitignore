@@ -1,0 +1,12 @@
+__pycache__/
+recordings/
+.env
+.env.*
+!.env.example
+runtime/
+models/*.bin
+tools/*.exe
+*.log
+*.db
+*.sqlite*
+backups/
