@@ -10,3 +10,4 @@ tools/*.exe
 *.db
 *.sqlite*
 backups/
+node_modules/

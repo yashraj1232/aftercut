@@ -1,0 +1,26 @@
+name: Local security and credit invariants
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci --ignore-scripts
+      - run: npm run test:database
+      - run: npm run test:security
+      - run: node --check static/site.js
+      - run: node --check static/studio.js

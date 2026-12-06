@@ -1,0 +1,14 @@
+{
+  "name": "aftercut-verification",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Development verification only. The application runs with Python and FFmpeg.",
+  "scripts": {
+    "test:database": "node tests/credit_database.cjs",
+    "test:security": "python -B -m unittest discover -s tests -v"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "playwright-core": "1.65.2"
+  }
+}

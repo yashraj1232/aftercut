@@ -12,6 +12,8 @@ import shutil
 import statistics
 import subprocess
 import tempfile
+import config
+import resources
 
 
 ROOT = Path(__file__).resolve().parent
@@ -30,7 +32,7 @@ class MediaError(Exception):
 
 
 def command(executable, args, cwd=None, timeout=2400):
-    result = subprocess.run(
+    result = resources.run(
         [executable, *map(str, args)], cwd=cwd, capture_output=True,
         timeout=timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
@@ -92,14 +94,15 @@ def samples(path, options, size):
          *map(str, source_options(path)), "-t", str(MAX_DURATION), *map(str, options), "pipe:1"],
         stdout=subprocess.PIPE, stderr=log, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     ) as process:
-        try:
-            yield iter(lambda: process.stdout.read(size), b"")
-            if process.wait(timeout=30):
-                log.seek(0)
-                raise MediaError(log.read().decode("utf-8", "replace")[-1000:])
-        finally:
-            if process.poll() is None:
-                process.kill()
+        with resources.watching(process):
+            try:
+                yield iter(lambda: process.stdout.read(size), b"")
+                if process.wait(timeout=30):
+                    log.seek(0)
+                    raise MediaError(log.read().decode("utf-8", "replace")[-1000:])
+            finally:
+                if process.poll() is None:
+                    process.kill()
 
 
 def motion_track(path):
@@ -364,11 +367,14 @@ def render(directory, source, track, settings, cues, output, resolution, preview
         filtergraph += f",ass={caption_file}"
     filtergraph += ",format=yuv420p[out]"
     temporary = output.replace(".mp4", ".part.mp4")
+    encoding = ["-c:v","libx264","-threads","4","-preset","ultrafast" if preview else "veryfast",
+                "-crf","23" if preview else "20"]
+    if not preview and config.ENCODER in {"auto","nvenc"} and nvenc_available():
+        encoding = ["-c:v","h264_nvenc","-preset","p4","-rc","vbr","-cq","23","-b:v","0"]
     try:
         ffmpeg(["-ss", f"{start:.3f}", *source_options(source.name), "-t", f"{length:.3f}",
                 "-filter_complex_threads", "2", "-filter_complex", f"[0:V:0]{filtergraph}",
-                "-map", "[out]", "-map", "0:a:0?", "-c:v", "libx264", "-threads", "4",
-                "-preset", "ultrafast" if preview else "veryfast", "-crf", "23" if preview else "20",
+                "-map", "[out]", "-map", "0:a:0?", *encoding,
                 "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-map_metadata", "-1",
                 "-map_chapters", "-1", temporary], directory)
         (directory / temporary).replace(directory / output)
@@ -383,6 +389,8 @@ def poster(directory, output, time, filename):
 
 def analyze(directory, source, params, support, update):
     data = describe(source)
+    if data["duration"]>params.get("max_duration",MAX_DURATION):
+        raise MediaError("Recording exceeds the configured duration limit.")
     update(12, "Scanning frame motion and cuts", sourceInfo=data)
     track = motion_track(source)
     update(40, "Measuring audio peaks")
@@ -419,3 +427,17 @@ def analyze(directory, source, params, support, update):
         render(directory, source, [entry[2] for entry in track], clip, cues, clip["preview"], 640, True)
         poster(directory, clip["preview"], min(max(.02, length - .15), clip["peak"] - clip["start"]), clip["poster"])
     return {"clips": clips, "envelope": envelope}
+
+
+_nvenc = None
+
+
+def nvenc_available():
+    global _nvenc
+    if _nvenc is None:
+        try:
+            ffmpeg(["-f","lavfi","-i","color=s=128x128:d=0.1","-c:v","h264_nvenc","-f","null",os.devnull],timeout=20)
+            _nvenc=True
+        except (MediaError,subprocess.TimeoutExpired):
+            _nvenc=False
+    return _nvenc

@@ -13,7 +13,7 @@ const media = file => `/media/${state.project.id}/${file}`;
 
 async function api(url, body) {
   const response = await fetch(url, body === undefined ? {cache: "no-store"} : {
-    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
+    method: "POST", headers: {"Content-Type": "application/json", "X-Aftercut-Request":"1"}, body: JSON.stringify(body),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "Aftercut could not complete the request.");
@@ -90,6 +90,7 @@ function uploadFile() {
     xhr.open("POST", "/api/upload");
     xhr.responseType = "json";
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.setRequestHeader("X-Aftercut-Request", "1");
     xhr.setRequestHeader("X-Filename", encodeURIComponent(state.file.name));
     xhr.setRequestHeader("X-Analysis", JSON.stringify(currentOptions()));
     xhr.upload.onprogress = event => {
@@ -126,12 +127,12 @@ async function analyze(demo) {
 }
 
 async function openProject(project) {
-  while (["queued", "analyzing", "downloading", "exporting"].includes(project.state)) {
+  while (["reserving","queued", "analyzing", "downloading", "exporting","settling"].includes(project.state)) {
     status(project.progress, project.message);
-    await delay(700);
+    await delay(1500);
     project = await api(`/api/projects/${project.id}`);
   }
-  if (project.state === "error") throw new Error(project.message);
+  if (["error","cancelled"].includes(project.state)) throw new Error(project.message);
   state.project = project;
   status(100, project.demo ? "Synthetic sample analyzed" : "Recording analyzed");
   get("preview-empty").hidden = true;
@@ -265,7 +266,7 @@ async function render(preview) {
     let task = await api(`/api/projects/${state.project.id}/clips/${clipId}/render`, settings);
     while (task.state === "queued" || task.state === "rendering") {
       get("render-status").textContent = task.message + "…";
-      await delay(650);
+      await delay(1500);
       task = await api(`/api/renders/${task.id}`);
     }
     if (task.state === "error") throw new Error(task.message);
@@ -331,6 +332,9 @@ async function initialize() {
   setWorking(false);
   try {
     const capabilities = await api("/api/health");
+    const account = await api("/api/account");
+    get("local-status").lastChild.textContent = account.account.local ? " LOCAL WORKSPACE" :
+      account.account.unlimited ? " OWNER" : " " + account.account.available + " CREDITS";
     state.demoAvailable = capabilities.demo;
     state.maxBytes = capabilities.maxBytes;
     get("auto-captions").dataset.available = String(capabilities.speech);
@@ -412,6 +416,13 @@ if (matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").ma
 }
 
 initialize();
+
+const projectToOpen = new URLSearchParams(location.search).get("project");
+if (projectToOpen && /^[a-f0-9]{32}$/.test(projectToOpen)) {
+  setWorking(true);
+  api("/api/projects/"+projectToOpen).then(openProject).catch(error =>
+    fail(get("upload-error"),error.message)).finally(()=>setWorking(false));
+}
 
 get("youtube-form").addEventListener("submit", async event => {
   event.preventDefault();

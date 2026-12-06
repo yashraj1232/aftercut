@@ -1,5 +1,7 @@
 # Aftercut Studio
 
+This project now includes a responsive SaaS site, dashboard/admin UI, Supabase migrations, and a protected local clipping studio. Supabase is not configured yet, so local mode does not provide per-user accounts or monthly credits. Start with [new free Supabase project setup](docs/SETUP.md). Review the [security](docs/SECURITY_REPORT.md), [performance](docs/PERFORMANCE_REPORT.md), [deployment](docs/DEPLOYMENT.md) and [billing](docs/BILLING.md) notes. Payments and public deployment are disabled.
+
 Aftercut turns local gameplay recordings into editable 9:16 highlights. It is an independent creator tool geared toward long open-world sessions and GTA VI recordings.
 
 ## Launch on Windows
@@ -16,7 +18,7 @@ This PC has Python 3.13.17 and full FFmpeg/FFprobe 9.1 on PATH. The application 
 
 ## Make a clip
 
-Paste a YouTube video link and choose **Create clips automatically**. Aftercut imports the video, selects highlights, reframes them, generates English captions, and prepares 1080p MP4 and SRT downloads automatically. Each highlight has a ready download when processing finishes. Use videos you own or have permission to reuse. This import uses the bundled open-source yt-dlp and requires internet access. YouTube restrictions or sign-in requirements can prevent an import. Completed public videos up to three hours are supported, with downloads limited to 1080p and 4 GB per selected stream.
+Paste a YouTube video link and choose **Create clips automatically**. Aftercut imports the video, selects highlights, reframes them, generates English captions, and prepares 1080p MP4 and SRT downloads automatically. Each highlight has a ready download when processing finishes. Use videos you own or have permission to reuse. This import uses the bundled open-source yt-dlp and requires internet access. YouTube restrictions or sign-in requirements can prevent an import. Completed public videos up to three hours are supported, with downloads limited to 1080p and a 2 GiB default size cap.
 
 1. Open **Try sample** to run the pipeline on the original synthetic recording, or import an authorized gameplay recording and select **Analyze recording**.
 2. Choose a highlight. Play its portrait preview and review the source in and out points, signal labels, and captions.
@@ -32,7 +34,7 @@ Paste a YouTube video link and choose **Create clips automatically**. Aftercut i
 - Estimates a horizontally smoothed portrait crop from regions with concentrated visual movement. Large camera pans, embedded HUDs, overlays, and scenes with several moving subjects can mislead the crop. Center, manual, and fit modes provide alternatives.
 - Runs the bundled English Whisper model on the selected clips when there is audio, with local voice activity detection. Overlapping voices, loud game audio, accents, and short speech can reduce accuracy.
 
-The heuristics were developed against the bundled 44-second synthetic recording. GTA VI footage is needed to assess their accuracy for the game. The scanner does not identify individual missions, characters, chases, or other game events. Supported file extensions are MP4, MOV, MKV, WebM, and M4V, subject to FFmpeg codec support. The uploader accepts up to 8 GB and the analyzer accepts videos between 0.5 seconds and three hours. Analysis and rendering are CPU-based and large files take longer.
+The heuristics were developed against the bundled 44-second synthetic recording. GTA VI footage is needed to assess their accuracy for the game. The scanner does not identify individual missions, characters, chases, or other game events. Supported file extensions are MP4, MOV, MKV, WebM, and M4V, subject to FFmpeg codec support. The uploader defaults to 2 GiB (configurable up to the 8 GiB server cap); the analyzer accepts videos from 0.5 seconds to the configured duration limit. Analysis is CPU-based. Encoding probes NVENC and falls back to libx264; this laptop needs the CPU fallback.
 
 ## Verified on this PC
 

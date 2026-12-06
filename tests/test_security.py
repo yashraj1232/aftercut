@@ -1,0 +1,140 @@
+"""Standard-library tests. Provider responses are mocked, never production statistics."""
+import hashlib
+import json
+from pathlib import Path
+import secrets
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.request import Request,urlopen
+import sys
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import accounts
+import config
+import resources
+import saas
+import server
+import youtube
+
+
+class SecurityTests(unittest.TestCase):
+    def test_dpapi(self):
+        value=secrets.token_bytes(60)
+        encrypted=accounts.protect(value)
+        self.assertNotEqual(encrypted,value)
+        self.assertEqual(accounts.protect(encrypted,True),value)
+
+    def test_url_allowlist(self):
+        for url in ("http://127.0.0.1/","https://youtube.com.evil.example/watch?v=12345678901",
+                    "https://user@youtube.com/watch?v=12345678901","file:///private"):
+            with self.assertRaises(ValueError):
+                youtube.canonical_url(url)
+        self.assertEqual(youtube.canonical_url("https://youtu.be/12345678901?t=3"),
+                         "https://www.youtube.com/watch?v=12345678901")
+
+    def test_billing_disabled(self):
+        self.assertFalse(saas.PAYMENTS["enabled"])
+        self.assertEqual(set(saas.PAYMENTS["providers"]),{"razorpay","cashfree","upi","paypal"})
+
+    def test_unverified_cannot_start_session(self):
+        auth=accounts.Accounts()
+        with patch.object(accounts,"remote",return_value={"id":"u","email_confirmed_at":None}):
+            with self.assertRaisesRegex(accounts.AccountError,"Verify"):
+                auth.create_session(None,{"access_token":"test"})
+
+    def test_cookie_security(self):
+        class Handler:
+            cookies=[]
+        auth=accounts.Accounts()
+        with patch.object(config,"APP_ORIGIN","https://example.test"):
+            auth.cookie(Handler,"opaque")
+        self.assertIn("HttpOnly",Handler.cookies[-1])
+        self.assertIn("SameSite=Lax",Handler.cookies[-1])
+        self.assertIn("Secure",Handler.cookies[-1])
+
+    def test_cancel_subprocess(self):
+        cancel=threading.Event()
+        timer=threading.Timer(.5,cancel.set)
+        timer.start()
+        start=time.monotonic()
+        with self.assertRaises(resources.Cancelled):
+            with resources.job_scope(cancel,config.ROOT):
+                resources.run([sys.executable,"-c","import time;time.sleep(30)"],timeout=40)
+        self.assertLess(time.monotonic()-start,10)
+        timer.join()
+
+
+class BoundaryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder=tempfile.TemporaryDirectory()
+        with patch.object(server.media,"capabilities",return_value={"speech":True}):
+            cls.studio=server.Studio(Path(cls.folder.name))
+        cls.studio.saas.auth.local=False
+        cls.web=server.LimitedServer(("127.0.0.1",0),server.Handler)
+        cls.web.studio=cls.studio
+        cls.url="http://127.0.0.1:"+str(cls.web.server_address[1])
+        cls.thread=threading.Thread(target=cls.web.serve_forever,daemon=True)
+        cls.thread.start()
+        cls.ID="a"*32
+        (cls.studio.data/cls.ID).mkdir()
+        (cls.studio.data/cls.ID/"clip-1.mp4").write_bytes(b"private-test-content")
+        cls.studio.projects[cls.ID]={"id":cls.ID,"user_id":"alice","name":"Private","created":time.time(),
+                                   "state":"ready","progress":100,"demo":False}
+        cls.studio.renders["b"*32]={"id":"b"*32,"project":cls.ID,"state":"ready"}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.web.shutdown()
+        cls.web.server_close()
+        cls.studio.stopping.set()
+        cls.studio.pool.shutdown()
+        cls.studio.maintenance_thread.join(2)
+        cls.folder.cleanup()
+
+    def request(self,path,body=None,origin=None,csrf=True):
+        headers={}
+        if body is not None:
+            headers={"Content-Type":"application/json","Origin":origin or self.url}
+            if csrf: headers["X-Aftercut-Request"]="1"
+        request=Request(self.url+path,json.dumps(body).encode() if body is not None else None,headers)
+        try:
+            with urlopen(request,timeout=10) as response:return response.status,response.read()
+        except HTTPError as error:return error.code,error.read()
+
+    def test_media_and_project_tenant_isolation(self):
+        with patch.object(self.studio.saas.auth,"identity",return_value={"id":"bob"}),patch.object(
+                self.studio.saas.auth,"account",return_value={"admin":False,"unlimited":False}):
+            for path in ("/media/"+self.ID+"/clip-1.mp4","/api/projects/"+self.ID,"/api/renders/"+"b"*32):
+                self.assertEqual(self.request(path)[0],404,path)
+            self.assertEqual(json.loads(self.request("/api/projects")[1]),[])
+            self.assertEqual(self.request("/api/admin")[0],403)
+
+    def test_authorized_range_and_csrf(self):
+        with patch.object(self.studio.saas.auth,"identity",return_value={"id":"alice"}),patch.object(
+                self.studio.saas.auth,"account",return_value={"admin":False,"unlimited":False}),patch.object(config,"AUTH_MODE","supabase"):
+            request=Request(self.url+"/media/"+self.ID+"/clip-1.mp4",headers={"Range":"bytes=0-6"})
+            with urlopen(request) as result:
+                self.assertEqual(result.status,206)
+                self.assertEqual(result.read(),b"private")
+                self.assertIn("no-store",result.headers["Cache-Control"])
+            self.assertEqual(self.request("/api/projects/"+self.ID+"/cancel",{},csrf=False)[0],403)
+            self.assertEqual(self.request("/api/projects/"+self.ID+"/cancel",{},origin="https://evil.test")[0],403)
+
+    def test_billing_and_path_traversal(self):
+        self.assertEqual(self.request("/api/billing/checkout",{})[0],403)
+        self.assertEqual(self.request("/api/webhooks/razorpay",{})[0],403)
+        self.assertEqual(self.request("/static/../.env")[0],404)
+        self.assertEqual(self.request("/static/.env")[0],404)
+
+    def test_unauthenticated_media(self):
+        with patch.object(self.studio.saas.auth,"identity",side_effect=accounts.AccountError("Sign in",401)):
+            self.assertEqual(self.request("/media/"+self.ID+"/clip-1.mp4")[0],401)
+
+
+if __name__=="__main__":
+    unittest.main()
