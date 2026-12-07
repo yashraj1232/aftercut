@@ -8,6 +8,8 @@ Local verification on 7 Dec: Python security tests 15/15 passed; targeted Window
 
 Google login remains unconfigured. The auth page now shows a disabled Google button and tells users to use their Aftercut email/password until the guardian adds a Google OAuth web client to Supabase.
 
+Signup email plan: Brevo Free is the recommended SMTP candidate (official docs currently list 300 sends/day), but no Brevo account, sending domain or SMTP credentials have been configured. Guardian must authenticate a domain they control, verify a sender and set Brevo SMTP directly in Supabase Auth. Supabase's separate custom-SMTP rate limit defaults to 30/hour. See `docs/SETUP.md`; never place SMTP credentials in chat, repo or app `.env`.
+
 The app is running at `http://127.0.0.1:8766/`. Use `python -B server.py` from the project root. Backup: `work/aftercut-backup-20261206-225702`. Baseline Supabase checkpoint: `d3a0973`; the signup fix is saved in the next local checkpoint (see `git log`).
 
 Processing remains one laptop worker. NVENC API/driver mismatch falls back to CPU. GTA VI-specific detection has not been tested on actual GTA VI footage.
