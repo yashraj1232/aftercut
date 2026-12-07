@@ -1,3 +1,8 @@
 Checkpoint source changes: README.md, .gitignore, server.py, pipeline.py, youtube.py; new config.py, accounts.py, resources.py, saas.py, .env.example; package.json, package-lock.json, .github/workflows/checks.yml; static/index.html, static/studio.js, static/404.html, static/site.html, static/site.js, static/site.css, static/demo-source.mp4, static/demo-portrait.mp4; demo/coastal-run.mp4; supabase/migrations/001_saas.sql, supabase/migrations/002_admin_stats.sql, supabase/assign_owner.sql; tests/test_security.py, tests/credit_database.cjs, tests/browser.cjs; docs/SETUP.md, docs/SECURITY_REPORT.md, docs/PERFORMANCE_REPORT.md, docs/DEPLOYMENT.md, docs/BILLING.md; .ai-handoff/PROJECT_STATUS.md, COMPLETED.md, TODO.md, ARCHITECTURE.md, ERRORS.md, HANDOFF_PROMPT.md, MODIFIED_FILES.txt.
 
 Excluded/private: `.env`, `recordings/`, `runtime/`, model `.bin` weights, `tools/yt-dlp.exe`, temporary test output. Backup is outside project in `work/aftercut-backup-20261206-225702`.
+
+Supabase connection checkpoint (7 Dec 2026):
+Tracked working changes: .env.example, accounts.py, config.py, docs/SETUP.md, docs/SECURITY_REPORT.md, tests/test_security.py, .ai-handoff/PROJECT_STATUS.md, COMPLETED.md, TODO.md, ARCHITECTURE.md, ERRORS.md, HANDOFF_PROMPT.md, MODIFIED_FILES.txt.
+Local-only changed file: .env (ignored by Git; contains the Supabase URL and keys). Never commit or print it.
+Supabase migrations 001_saas.sql and 002_admin_stats.sql were applied remotely; no migration file content changed.

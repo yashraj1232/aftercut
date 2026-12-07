@@ -42,10 +42,13 @@ def protect(value, decode=False):
 
 
 def remote(path, body=None, method=None, token=None, service=False):
-    key = config.SUPABASE_SERVICE_ROLE_KEY if service else config.SUPABASE_ANON_KEY
+    key = config.SUPABASE_SECRET_KEY if service else config.SUPABASE_PUBLISHABLE_KEY
     headers = {"apikey": key, "Content-Type": "application/json"}
-    if token or service:
-        headers["Authorization"] = "Bearer " + (token or key)
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    elif service and not key.startswith("sb_secret_"):
+        # Legacy service_role keys are JWTs; opaque sb_secret keys belong only in apikey.
+        headers["Authorization"] = "Bearer " + key
     headers["Prefer"] = "return=representation"
     data = json.dumps(body).encode() if body is not None else None
     try:

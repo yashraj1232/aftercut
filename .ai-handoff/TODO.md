@@ -1,9 +1,10 @@
 # Next tasks, in priority order
 
-1. Follow `docs/SETUP.md` to create a new free Supabase project, run migrations 001/002, configure `.env`, email templates/SMTP, Google OAuth and Supabase CAPTCHA. Do not share credentials in chat.
-2. Verify live email/Google signup, email verification, recovery, refresh/logout, RLS and two-user isolation. Test two ordinary users racing for last credit using independent database sessions; verify failed/cancel refunds and owner unlimited.
-3. Add targeted tests for recent YouTube size/duration caps and single-use CAPTCHA forwarding. Complete one authorized user-provided YouTube video from import through export.
-4. Apply cancellation/thermal supervision to manual re-render jobs; test stuck settlement and partial account deletion recovery. Add measured ETA and log rotation.
-5. Before external beta, isolate processing under a restricted Windows account, harden reverse proxy/request limits, run sustained hardware and multi-user tests, conduct security review and test backup restore.
-6. Billing still needs actual adapters, signed webhook verification, checkout/refunds/renewals/invoices and paid entitlements. Keep disabled until eligible merchant setup, tests and explicit approval.
-7. Optional scaling: admin pagination, durable traffic analytics, storage quotas and distributed rate limits. Public deployment and remote repository push require separate review/authorization.
+1. In Aftercut, create and verify the intended owner account using a mailbox the user is authorized to use. If Supabase's default email delivery is restricted, configure a suitable SMTP sender in Supabase. Do not share keys or passwords in chat.
+2. After that account is verified, get its Auth user UUID and run `supabase/assign_owner.sql` with that UUID replacing the placeholder. Never assign owner based on the Supabase dashboard login unless it is confirmed to be the intended Aftercut owner.
+3. Test email signup/login, confirmation, forgot/reset password, refresh/logout, protected routes, account deletion and two-user RLS isolation. Google login stays unavailable until a Google OAuth client is configured in Supabase.
+4. Exercise hosted credit period creation, 15-credit allowance, concurrent last-credit reservation, success consumption, failed/cancelled release and owner unlimited behavior using separate test users/sessions. Keep local PGlite checks as supplemental evidence.
+5. Add focused regression tests for YouTube size/duration limits and CAPTCHA forwarding. Process one user-provided/authorized YouTube video end-to-end.
+6. Improve manual re-render cancellation/thermal supervision, stuck-job recovery, ETA and log rotation; run measured hardware tests.
+7. Before public beta, isolate the processor, harden the reverse proxy, complete security and backup-restore review. Keep payments and public deployment disabled pending separate approvals and provider verification.
+8. Billing adapters/webhooks, storage quotas, distributed rate limiting, pagination and durable analytics remain future work.

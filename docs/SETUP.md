@@ -6,7 +6,7 @@ Before creating third-party accounts or enabling external services, check that t
 
 1. Create a new **Free** project at https://supabase.com/dashboard. Save its database password privately. Do not enable a paid plan. Review the current free quotas in the dashboard; video files stay on this PC, not in Supabase Storage.
 2. In the SQL editor run `supabase/migrations/001_saas.sql`, then `002_admin_stats.sql`, once each, in order. These are initial migrations for a new project, not scripts to rerun against an existing populated schema. Save successful execution results privately.
-3. Copy `.env.example` to `.env` in this directory. Keep `PUBLIC_BETA=false`. Set `SUPABASE_URL` to the project HTTPS URL, `SUPABASE_ANON_KEY` to the legacy anon JWT key, and `SUPABASE_SERVICE_ROLE_KEY` to the legacy service_role JWT key from project API settings. This implementation uses legacy JWT keys, not the newer publishable/secret key format. Keep the service key exclusively on the server. Never commit `.env`.
+3. Copy `.env.example` to `.env` in this directory. Keep `PUBLIC_BETA=false`. Set `SUPABASE_URL` to the project HTTPS URL, `SUPABASE_PUBLISHABLE_KEY` to the project publishable key, and `SUPABASE_SECRET_KEY` to the server-only secret key from Project Settings > API Keys. Never put the secret key in browser code or commit `.env`. Older `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` names remain supported for legacy projects.
 4. In Authentication, keep email confirmation enabled and configure a minimum password length of 12. Set Site URL to `http://127.0.0.1:8766` and add the exact redirect URL `http://127.0.0.1:8766/auth/callback`.
 5. In email templates, use these link targets (inside your own editable email HTML):
 

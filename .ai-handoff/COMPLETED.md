@@ -1,10 +1,9 @@
 # Completed
 
-- Backed up the pre-SaaS source and created safe Git checkpoints without recordings or secrets.
-- Preserved existing browser clipping editor, YouTube import, upload, heuristic highlights, local captions, reframing and downloads. Added dark product site and responsive account/dashboard/admin/legal UI.
-- Added Supabase migrations with own-row RLS, UTC monthly credits, atomic reservation/settlement/refund/idempotency, verified-user gate, owner unlimited access under queue limits, admin actions/audit.
-- Added server-side Supabase email and Google PKCE authentication, email verification/recovery, HttpOnly sessions, Windows DPAPI storage and project/media tenant checks. Live provider setup is pending.
-- Added job recovery/cancellation, serialized workload, media retention, bounded uploads/duration, system metrics and NVENC probe with CPU fallback.
-- Added payment/subscription schema, proposed plans and hard-disabled gateway routes. No real checkout/webhook integration is claimed.
-- Added free Supabase project guide, deployment/security/performance/billing reports, six-file AI handoff, and local Git checkpoint.
-- Verified 10 Python tests, SQL credit/RLS checks in PGlite, and 19-page Edge browser workflow with real synthetic processing, download, cancel/delete, mobile layouts and no JS errors.
+- Preserved the existing clipping editor and local processing pipeline; added the SaaS UI, dashboard, admin, legal pages and responsive navigation.
+- Added Supabase auth, Windows DPAPI-backed opaque sessions, email/Google PKCE flows, 15 monthly verified-user credits, owner role hooks, atomic reserve/settle/refund RPCs, RLS, admin stats/actions and audit log schema.
+- Connected the existing local Aftercut server to the user's free Supabase project using current publishable and opaque secret key formats. The server-only key is stored only in ignored `.env`; `AUTH_MODE=supabase` is active.
+- Applied Supabase migrations `001_saas.sql` and `002_admin_stats.sql` from the dashboard SQL editor. Verified target tables and a server-key REST read; anonymous/publishable access to private profiles was denied by RLS.
+- Verified hosted Auth settings: email enabled, confirmation required, Google disabled.
+- Latest checks: Python security tests 11/11; Supabase public settings 200; service-role profiles read 200; local health 200; login 200; unauthenticated dashboard redirected to login; `git diff --check` passed.
+- Real billing and public deployment remain disabled. No paid API or runtime dependency was added.

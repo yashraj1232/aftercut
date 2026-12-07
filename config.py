@@ -10,8 +10,9 @@ for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines() if (ROOT / 
         os.environ.setdefault(key.strip(), value.strip().strip('"'))
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
-SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
-SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+# Prefer current opaque keys. Legacy JWT key names stay accepted for existing projects.
+SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", os.getenv("SUPABASE_ANON_KEY", ""))
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY", os.getenv("SUPABASE_SERVICE_ROLE_KEY", ""))
 APP_ORIGIN = os.getenv("APP_ORIGIN", "http://127.0.0.1:8766").rstrip("/")
 AUTH_MODE = os.getenv("AUTH_MODE", "local")
 PUBLIC_BETA = os.getenv("PUBLIC_BETA", "false").lower() == "true"
@@ -21,7 +22,7 @@ ENCODER = os.getenv("VIDEO_ENCODER", "auto")
 TURNSTILE_SITE_KEY = os.getenv("TURNSTILE_SITE_KEY", "")
 TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "")
 RUNTIME = ROOT / "runtime"
-CONFIGURED = bool(SUPABASE_URL and SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY)
+CONFIGURED = bool(SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY)
 if AUTH_MODE not in {"local", "supabase"}:
     raise RuntimeError("AUTH_MODE must be local or supabase.")
 if AUTH_MODE == "supabase" and not CONFIGURED:

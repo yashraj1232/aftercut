@@ -1,11 +1,8 @@
-# Known issues and gaps
+# Known issues and unresolved work
 
-- No Supabase project exists yet; live authentication, CAPTCHA/email providers, hosted RLS and independent-connection race testing remain pending.
-- PGlite checks exercise PostgreSQL migrations with fixture identities, but its single engine is not a substitute for hosted multi-connection concurrency tests.
-- NVENC unavailable with current driver: FFmpeg needs NVENC API 13.1; driver exposes 13.0. CPU libx264 fallback works. No automatic driver change.
-- Recent YouTube configured max-size/duration arguments and password CAPTCHA forwarding need focused regression tests; browser/security/SQL suites passed before/after broader integration, but no provider tests.
-- No OS sandbox, distributed rate limiter, calibrated ETA or hard process memory ceiling. Manual export cancellation/thermal coverage is incomplete. Admin list is capped at 100.
-- Real payment adapters/webhooks are not implemented; endpoints return 403. Public deployment remains disabled pending security review and owner approval.
-- Privacy/terms/contact pages need operator identity and legal review before launch.
-
-Previously fixed: keep-alive JSON POST body consumption (old browser test 501), SQLite connection close, cancellation propagation, race-tolerant media scan, 404 response status, and history tenant filtering.
+- Supabase bootstrap is complete, but app email signup/verification and password recovery have not been exercised with an authorized mailbox. Email confirmation is required; Google OAuth is not configured.
+- No Aftercut Auth user has been confirmed as the owner and `assign_owner.sql` has not been run. Owner access remains pending a verified user UUID.
+- Hosted two-user RLS, monthly-credit boundary, concurrent reservation and credit-refund behavior remain untested. Local Python suite passed 11/11; previous PGlite/browser checks are documented in `PROJECT_STATUS.md`.
+- Supabase SQL editor initially appended a second migration to the previous script. The combined rerun failed safely at `profiles already exists`; migration 001 had already succeeded. The editor was cleared, migration 002 then succeeded standalone, and target tables were verified. No unresolved schema error remains.
+- NVENC is unavailable with the current driver/API mismatch; CPU encoding works. YouTube duration/size and CAPTCHA handling need focused tests. No OS sandbox, distributed limiter, calibrated ETA or hard memory ceiling yet.
+- Real payment adapters/webhooks are not implemented. Payment endpoints stay disabled; public deployment is off. Legal pages still need operator details and review before launch.

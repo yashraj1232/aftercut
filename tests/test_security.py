@@ -22,6 +22,26 @@ import youtube
 
 
 class SecurityTests(unittest.TestCase):
+    def test_supabase_key_headers(self):
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self,*args): pass
+            def read(self): return b"{}"
+        captured=[]
+        def send(request,timeout):
+            captured.append(request)
+            return Response()
+        with patch.object(config,"SUPABASE_URL","https://project.supabase.co"), \
+             patch.object(config,"SUPABASE_PUBLISHABLE_KEY","sb_publishable_public"), \
+             patch.object(config,"SUPABASE_SECRET_KEY","sb_secret_private"), \
+             patch.object(accounts,"urlopen",side_effect=send):
+            accounts.remote("/rest/v1/profiles")
+            accounts.remote("/rest/v1/rpc/ensure_account",{},service=True)
+        self.assertEqual(captured[0].get_header("Apikey"),"sb_publishable_public")
+        self.assertIsNone(captured[0].get_header("Authorization"))
+        self.assertEqual(captured[1].get_header("Apikey"),"sb_secret_private")
+        self.assertIsNone(captured[1].get_header("Authorization"))
+
     def test_dpapi(self):
         value=secrets.token_bytes(60)
         encrypted=accounts.protect(value)

@@ -1,15 +1,15 @@
 # Architecture
 
-Project root: `outputs/aftercut` in the current workspace. Python stdlib server binds loopback port 8766. No production Python/npm dependency added.
+Project root: `outputs/aftercut`. Python standard-library server binds loopback port 8766.
 
-- `server.py`: routes, upload, protected media, job queue/state/recovery.
-- `pipeline.py`: local FFmpeg activity/audio analysis, Whisper/Silero captions, crop and render. `youtube.py`: authorized URL normalization and bundled yt-dlp.
-- `config.py`: excluded `.env`; `accounts.py`: Supabase Auth/PostgREST, SQLite sessions encrypted by Windows DPAPI.
-- `saas.py`: account/dashboard/admin, access control, limits, billing lock and deletion. `resources.py`: process cancellation, thermal/disk checks, Windows/NVIDIA metrics.
-- `supabase/migrations/001_saas.sql`, `002_admin_stats.sql`: run in order once on a new project. `supabase/assign_owner.sql`: operator assigns verified owner UUID.
-- `static/site.*`: landing/account/admin/legal. `static/index.html`, `studio.js`, `studio.css`: existing editor.
-- `demo/` and `static/demo-*.mp4`: original synthetic media. `recordings/` and `runtime/` are private/ignored.
-- `tests/`: standard-library security suite, PGlite credit/RLS checks, Playwright browser workflow. `.github/workflows/checks.yml` is prepared but no remote CI has run.
-- `docs/`: free-project setup and deployment/security/performance/billing notes. `.ai-handoff/`: progress and continuation.
+- `server.py`: HTTP routes, session gates, uploads, protected media, queue and job recovery.
+- `pipeline.py`, `youtube.py`: local FFmpeg analysis/captions/reframe/export and authorized YouTube URL processing.
+- `config.py`: reads ignored `.env`; current keys are `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `AUTH_MODE=supabase`. Legacy key aliases remain supported. Keep the secret key server-side only.
+- `accounts.py`: Supabase Auth + PostgREST/RPC. Opaque `sb_secret_` keys are sent as `apikey` only; authenticated API calls use the user's bearer token. Local opaque sessions are stored in SQLite and protected by Windows DPAPI.
+- `saas.py`, `resources.py`: account/credit/admin entitlements, billing lock, queue limits, CPU/GPU/disk/thermal metrics.
+- `supabase/migrations/001_saas.sql` and `002_admin_stats.sql`: applied to the connected project. RLS is enabled; mutations are server-only RPCs. `supabase/assign_owner.sql` is intentionally separate and still has a placeholder UUID.
+- `.ai-handoff/`: status and continuation notes. `.env`, runtime sessions, recordings, models and bundled downloader are excluded from Git.
 
-Installed locally: Python 3.13.17, FFmpeg/FFprobe 9.1, Node.js, small existing Whisper/Silero models. Verification tools: PGlite 0.6.1 and Playwright-core 1.65.2 (pinned in `package-lock.json`; previous environment caches under workspace `work/`). Unreal was found but is unnecessary for the browser-native presentation.
+Commands from project root: `python -B server.py`; tests: `python -B -m unittest discover -s tests -v`. No new runtime dependency was installed. Existing development checks include PGlite 0.6.1 and Playwright-core 1.65.2. Unreal is unnecessary for this browser-native site.
+
+The app is local-only. Payments are disabled; do not expose it publicly without a separate security review and user approval.
