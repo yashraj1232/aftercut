@@ -1,8 +1,10 @@
-# Security verification — 6 December 2026
+# Security verification — 7 December 2026
 
-Status: local beta foundation, **not approved for public deployment**.
+Status: local beta foundation. The user requested a live launch on 7 December, but public release is **blocked by the release gates below**; no public URL or tunnel has been created.
 
-`python -B -m unittest discover -s tests -v`: 10/10 passed on Windows. Covers DPAPI token encryption, secure cookie flags, unverified-session rejection, URL allowlisting, disabled billing, actual subprocess cancellation, mocked-identity tenant isolation for projects/media/render status, protected byte-range downloads, CSRF/origin rejection, regular-user admin denial, unauthenticated media and traversal rejection.
+Latest local checks on 7 December: `python -B -m unittest discover -s tests -v`: 15/15 passed on Windows; `node --check static/site.js` and `git diff --check` passed. This is unit/security regression coverage, not a penetration test or release certification. It covers DPAPI token encryption, secure cookie flags, unverified-session rejection, URL allowlisting, disabled billing, actual subprocess cancellation, mocked-identity tenant isolation for projects/media/render status, protected byte-range downloads, CSRF/origin rejection, regular-user admin denial, unauthenticated media and traversal rejection.
+
+Deployment preflight: `PUBLIC_BETA=false`; `APP_ORIGIN=http://127.0.0.1:8766`; Turnstile site and secret keys are absent; `cloudflared` is not installed. Python binds only to `127.0.0.1`. No public host, connected domain, tunnel, or production origin is configured.
 
 `node tests/credit_database.cjs`: passed both SQL migrations in PGlite (PostgreSQL WASM). Tested verified allocation of 15, reservation and completion idempotency, overlapping admission, failed/cancelled refund, exhaustion, monthly renewal, unlimited owner, RLS, protected roles/RPC, admin settings/credits/suspension/audit. PGlite serializes engine calls; this does not replace a real multi-connection Supabase concurrency test. Auth schema and identities in these tests are fixtures.
 
@@ -10,6 +12,7 @@ Implemented: backend-only role assignment, own-row RLS reads, service-only mutat
 
 Remaining release gates:
 
+- Guardian-managed HTTPS domain/origin, Turnstile configuration, matching Supabase redirect allowlist and SMTP delivery test are not complete. `PUBLIC_BETA` must stay false until these are configured and verified.
 - Live Google/email/CAPTCHA/SMTP/session-refresh tests, hosted RLS and multi-connection credit races require the user's free project.
 - No independent penetration test or hostile-file sandbox audit. FFmpeg/yt-dlp run as child processes under the Windows account, not an OS sandbox. Use a dedicated restricted Windows account before any external beta.
 - The standard-library HTTP server is intended for local development. Harden proxy timeouts, request limits, TLS, rate limits and service recovery before public use; no unrestricted laptop exposure.

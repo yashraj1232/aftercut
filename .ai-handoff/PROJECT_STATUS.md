@@ -8,7 +8,9 @@ Local verification on 7 Dec: Python security tests 15/15 passed; targeted Window
 
 Google login remains unconfigured. The auth page now shows a disabled Google button and tells users to use their Aftercut email/password until the guardian adds a Google OAuth web client to Supabase.
 
-Signup email plan: Brevo Free is the recommended SMTP candidate (official docs currently list 300 sends/day), but no Brevo account, sending domain or SMTP credentials have been configured. Guardian must authenticate a domain they control, verify a sender and set Brevo SMTP directly in Supabase Auth. Supabase's separate custom-SMTP rate limit defaults to 30/hour. See `docs/SETUP.md`; never place SMTP credentials in chat, repo or app `.env`.
+Signup email: user reports entering Brevo SMTP settings directly in Supabase, but Aftercut returned a generic signup email error; successful delivery is unverified. Inspect Supabase Auth logs before any retry. The app already has one verified account. Never place SMTP credentials in chat, repo or app `.env`.
+
+Public hosting preflight (7 Dec): user requests a live launch. Latest Python security suite passes 15/15; `node --check static/site.js` and `git diff --check` pass. Runtime reports `PUBLIC_BETA=false`, `APP_ORIGIN=http://127.0.0.1:8766`, no Turnstile keys, and `cloudflared` unavailable. No public tunnel/domain has been made. Keep local while required HTTPS origin, guardian-managed domain, CAPTCHA, hosted checks and deployment hardening remain incomplete. See `docs/DEPLOYMENT.md` and `docs/SECURITY_REPORT.md`.
 
 The app is running at `http://127.0.0.1:8766/`. Use `python -B server.py` from the project root. Backup: `work/aftercut-backup-20261206-225702`. Baseline Supabase checkpoint: `d3a0973`; the signup fix is saved in the next local checkpoint (see `git log`).
 

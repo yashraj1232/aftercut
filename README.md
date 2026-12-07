@@ -1,6 +1,6 @@
 # Aftercut Studio
 
-This project now includes a responsive SaaS site, dashboard/admin UI, Supabase migrations, and a protected local clipping studio. Supabase is not configured yet, so local mode does not provide per-user accounts or monthly credits. Start with [new free Supabase project setup](docs/SETUP.md). Review the [security](docs/SECURITY_REPORT.md), [performance](docs/PERFORMANCE_REPORT.md), [deployment](docs/DEPLOYMENT.md) and [billing](docs/BILLING.md) notes. Payments and public deployment are disabled.
+This project includes a responsive SaaS site, dashboard/admin UI, Supabase migrations, and a protected local clipping studio. On this Windows machine Supabase Auth is configured through the ignored `.env`; never commit or display that file. The app is a local beta, and public deployment is blocked pending the checks in [security](docs/SECURITY_REPORT.md) and [deployment](docs/DEPLOYMENT.md). See [setup](docs/SETUP.md), [performance](docs/PERFORMANCE_REPORT.md) and [billing](docs/BILLING.md). Payments remain disabled.
 
 Aftercut turns local gameplay recordings into editable 9:16 highlights. It is an independent creator tool geared toward long open-world sessions and GTA VI recordings.
 

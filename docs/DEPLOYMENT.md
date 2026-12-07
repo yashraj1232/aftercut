@@ -1,4 +1,6 @@
-# Deployment preparation — do not publish yet
+# Deployment preparation — public launch blocked
+
+The user requested a live launch on 7 December 2026. Preflight still shows `PUBLIC_BETA=false`, loopback HTTP origin, no Turnstile keys and no `cloudflared` install. No domain, tunnel or public URL has been created. Keep the current local service private while completing the release gates in `SECURITY_REPORT.md`.
 
 Run locally with `python -B server.py --open`. Production configuration starts from `.env.example`; complete `SETUP.md` first. The app is Windows-specific because session encryption uses DPAPI. Keep media outside the publicly served static directory and keep `.env`, `runtime/`, model files and private recordings out of Git.
 
