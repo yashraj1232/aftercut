@@ -58,9 +58,13 @@ def remote(path, body=None, method=None, token=None, service=False):
     except HTTPError as exc:
         try:
             error = json.loads(exc.read())
+            if not isinstance(error, dict):
+                error = {}
             message = error.get("msg") or error.get("message") or error.get("error_description") or "Account request failed."
+            error_code = error.get("code") or error.get("error_code") or error.get("error")
         except ValueError:
             message = "Account request failed."
+            error_code = None
         # Never return raw stack traces, SQL details or tokens to a client.
         safe = ["Monthly credits exhausted", "Processing queue is full", "Account suspended",
                 "Verified account required", "An input video is already processing for this account",
@@ -69,12 +73,18 @@ def remote(path, body=None, method=None, token=None, service=False):
         if message in safe:
             raise AccountError(message, 409 if "queue" in message else 403) from None
         if path.startswith("/auth/"):
-            if "/signup" in path:
+            if error_code == "email_address_not_authorized":
+                raise AccountError("Supabase's built-in email sender only delivers to project-team addresses. Use a permitted mailbox or configure SMTP.", 403) from None
+            if error_code == "over_email_send_rate_limit":
+                raise AccountError("Supabase's built-in email limit is 2 messages per hour for the whole project. Wait for the hourly limit to reset before requesting another email.", 429) from None
+            if any(endpoint in path for endpoint in ("/signup", "/recover", "/resend")):
                 if exc.code == 429:
-                    raise AccountError("Supabase signup rate limit reached. Wait a few minutes before retrying.", 429) from None
+                    raise AccountError("Supabase is rate-limiting email requests. Stop retries and wait for the project's hourly email limit to reset.", 429) from None
                 if exc.code in {400, 422}:
                     raise AccountError("Supabase rejected signup. Check the local callback allow-list and use a password of at least 12 characters.", exc.code) from None
                 raise AccountError("Supabase could not complete signup or send its verification email. Check Auth email delivery and URL Configuration.", 503) from None
+            if "/verify" in path and exc.code in {400, 401, 403, 422}:
+                raise AccountError("This email link has expired or was already used. Try logging in; otherwise request a fresh link after the email limit resets.", 401) from None
             if exc.code == 429:
                 raise AccountError("Supabase authentication rate limit reached. Wait a few minutes before retrying.", 429) from None
             raise AccountError("Sign-in failed. Check your details and confirm your email address.", 401) from None
@@ -248,9 +258,26 @@ class Accounts:
         if action == "verify":
             kind = values.get("type")
             if kind not in {"signup","email","recovery"} or not values.get("token_hash"):
-                raise AccountError("This verification link is invalid.")
+                raise AccountError("This email link did not include usable verification data. If your email is confirmed, try logging in; otherwise request a fresh link after the email limit resets.", 401)
             tokens=remote("/auth/v1/verify",{"type":kind,"token_hash":values["token_hash"]})
             self.create_session(handler,tokens)
+            return {"ok":True,"redirect":"/reset-password" if kind=="recovery" else "/dashboard"}
+        if action == "session":
+            access_token=values.get("access_token")
+            refresh_token=values.get("refresh_token")
+            kind=values.get("type") or "signup"
+            if (kind not in {"signup","email","recovery"} or
+                    not isinstance(access_token,str) or not 1<=len(access_token)<=8192 or
+                    not isinstance(refresh_token,str) or not 1<=len(refresh_token)<=8192):
+                raise AccountError("This email link has expired or does not contain a complete session. Try logging in; otherwise request a fresh link after the email limit resets.",401)
+            try:
+                expires_in=int(values.get("expires_in",3600))
+            except (TypeError,ValueError):
+                expires_in=3600
+            if not 1<=expires_in<=86400:
+                expires_in=3600
+            self.create_session(handler,{"access_token":access_token,"refresh_token":refresh_token,
+                                         "expires_in":expires_in})
             return {"ok":True,"redirect":"/reset-password" if kind=="recovery" else "/dashboard"}
         if action == "google":
             verifier=secrets.token_urlsafe(48)

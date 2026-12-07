@@ -140,10 +140,22 @@ async function authPage(){
 async function callback(){
  page.innerHTML='<div class="loading-panel" role="status">Completing secure sign-in…</div>';
  const query=new URLSearchParams(location.search);
- const values=query.has("code")?{code:query.get("code")}:{token_hash:query.get("token_hash"),type:query.get("type")};
+ const fragment=new URLSearchParams(location.hash.slice(1));
+ const hasCode=query.has("code"),hasHash=query.has("token_hash");
+ const authError=query.get("error_description")||fragment.get("error_description")||query.get("error")||fragment.get("error");
  history.replaceState({},"","/auth/callback");
- const result=await api(query.has("code")?"/api/auth/exchange":"/api/auth/verify",values);
- location.replace(result.redirect);
+ const showCallbackError=text=>{page.innerHTML=`<section class="auth-layout"><h1>We couldn’t complete that request.</h1><p class="intro">${escape(text)}</p><div class="auth-links"><a href="/login">Log in</a><a href="/signup">Create an account</a></div></section>`};
+ if(authError){showCallbackError("This email link may have expired or already been used. Try logging in; if your email is not verified, request a new link after the email limit resets.");return}
+ try{
+  let result;
+  if(hasCode)result=await api("/api/auth/exchange",{code:query.get("code")});
+  else if(hasHash)result=await api("/api/auth/verify",{token_hash:query.get("token_hash"),type:query.get("type")});
+  else if(fragment.has("access_token")&&fragment.has("refresh_token"))result=await api("/api/auth/session",{
+   access_token:fragment.get("access_token"),refresh_token:fragment.get("refresh_token"),
+   expires_in:Number(fragment.get("expires_in")||3600),type:fragment.get("type")||"signup"});
+  else{showCallbackError("This link has expired, was already used, or did not include a session. Try logging in; otherwise request a fresh link after the email limit resets.");return}
+  location.replace(result.redirect);
+ }catch(error){showCallbackError(error.message||"This link could not be verified. Try logging in or request a new email after the send limit resets.")}
 }
 async function settings(){
  const data=await requireAccount();if(!data)return;

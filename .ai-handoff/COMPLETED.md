@@ -7,5 +7,8 @@
 - Verified hosted Auth settings: email enabled, confirmation required, Google disabled.
 - Fixed Supabase Auth URLs with guardian approval: Site URL is `http://127.0.0.1:8766`; exact callback allowlist entry is `http://127.0.0.1:8766/auth/callback`.
 - Signup diagnostics: form now states the 12–128 character password requirement, hides the unavailable Google button and explains how to enable it; backend rejects Google OAuth clearly when disabled and gives actionable signup/auth errors.
-- Latest checks: Python security tests 12/12; service config reports Supabase connected and Google disabled; local health 200; signup page 200 and visually verified; unauthenticated dashboard redirected to login; `git diff --check` passed.
+- Fixed confirmation and password-reset callbacks for Supabase's locked default `ConfirmationURL` template: safely read URL-fragment tokens, POST them only to the same-origin server, verify the access token with Supabase, and store only the protected HttpOnly app session. Existing token-hash and Google PKCE callbacks remain supported.
+- Error handling identifies the default mailer's project-wide email limit and unauthorized recipient addresses; verification failures explain when a link may be expired or already used.
+- Read-only Supabase check after the user's screenshots showed 1 Auth user and 1 verified user; no email or UUID was read. The callback fix is live after restarting the app server.
+- Latest checks: Python security tests 15/15; `node --check static/site.js`; service config reports Supabase connected and Google disabled; local health 200; signup page 200; `git diff --check` passed.
 - Real billing and public deployment remain disabled. No paid API or runtime dependency was added.

@@ -1,5 +1,6 @@
 """Standard-library tests. Provider responses are mocked, never production statistics."""
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import secrets
@@ -65,6 +66,52 @@ class SecurityTests(unittest.TestCase):
         with patch.object(accounts,"remote",return_value={"id":"u","email_confirmed_at":None}):
             with self.assertRaisesRegex(accounts.AccountError,"Verify"):
                 auth.create_session(None,{"access_token":"test"})
+
+    def test_default_email_fragment_creates_protected_session_for_verified_user(self):
+        with tempfile.TemporaryDirectory() as temp, \
+             patch.object(config,"AUTH_MODE","supabase"), \
+             patch.object(config,"CONFIGURED",True), \
+             patch.object(config,"PUBLIC_BETA",False), \
+             patch.object(config,"RUNTIME",Path(temp)):
+            auth=accounts.Accounts()
+            class Handler:
+                headers={}
+                cookies=[]
+            handler=Handler()
+            tokens={"access_token":"test-access","refresh_token":"test-refresh","expires_in":3600}
+            values={**tokens,"type":"signup"}
+            def fake_protect(value,decode=False):
+                return value if decode else b"protected-session"
+            with patch.object(accounts,"remote",return_value={"id":"verified-user","email_confirmed_at":"now"}) as remote, \
+                 patch.object(accounts,"rpc") as ensure_account, \
+                 patch.object(accounts,"protect",side_effect=fake_protect):
+                result=auth.auth_action(handler,"session",values)
+            remote.assert_called_once_with("/auth/v1/user",token="test-access")
+            ensure_account.assert_called_once_with("ensure_account",{"p_user":"verified-user"})
+            self.assertEqual(result,{"ok":True,"redirect":"/dashboard"})
+            self.assertIn("HttpOnly",handler.cookies[0])
+            with auth.connect() as db:
+                session=db.execute("select user_id,secret from sessions").fetchone()
+            self.assertEqual(session,("verified-user",b"protected-session"))
+
+    def test_default_email_fragment_rejects_incomplete_tokens(self):
+        with tempfile.TemporaryDirectory() as temp, \
+             patch.object(config,"AUTH_MODE","supabase"), \
+             patch.object(config,"CONFIGURED",True), \
+             patch.object(config,"PUBLIC_BETA",False), \
+             patch.object(config,"RUNTIME",Path(temp)):
+            auth=accounts.Accounts()
+            with self.assertRaisesRegex(accounts.AccountError,"complete session"):
+                auth.auth_action(None,"session",{"access_token":"test-access","type":"signup"})
+
+    def test_builtin_email_rate_limit_error_is_actionable(self):
+        payload=json.dumps({"code":"over_email_send_rate_limit","msg":"email rate limit exceeded"}).encode()
+        failure=HTTPError("https://project.supabase.co/auth/v1/signup",429,"Too Many Requests",None,BytesIO(payload))
+        with patch.object(config,"SUPABASE_URL","https://project.supabase.co"), \
+             patch.object(config,"SUPABASE_PUBLISHABLE_KEY","sb_publishable_test"), \
+             patch.object(accounts,"urlopen",side_effect=failure):
+            with self.assertRaisesRegex(accounts.AccountError,"2 messages per hour"):
+                accounts.remote("/auth/v1/signup",{"email":"test@example.com"})
 
     def test_cookie_security(self):
         class Handler:
