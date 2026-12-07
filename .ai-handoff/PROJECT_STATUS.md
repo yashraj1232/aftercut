@@ -12,7 +12,7 @@ Signup email: user reports entering Brevo SMTP settings directly in Supabase, bu
 
 Public hosting preflight (7 Dec): user requests a live launch. Latest Python security suite passes 15/15; `node --check static/site.js` and `git diff --check` pass. Runtime reports `PUBLIC_BETA=false`, `APP_ORIGIN=http://127.0.0.1:8766`, no Turnstile keys, and `cloudflared` unavailable. No public tunnel/domain has been made. Keep local while required HTTPS origin, guardian-managed domain, CAPTCHA, hosted checks and deployment hardening remain incomplete. See `docs/DEPLOYMENT.md` and `docs/SECURITY_REPORT.md`.
 
-The app is running at `http://127.0.0.1:8766/`. Use `python -B server.py` from the project root. Backup: `work/aftercut-backup-20261206-225702`. Baseline Supabase checkpoint: `d3a0973`; the signup fix is saved in the next local checkpoint (see `git log`).
+The app previously ran at `http://127.0.0.1:8766/`. Use `python -B server.py` from the project root. The 7 Dec 2026 preflight could not reach the local server. Existing backup: `work/aftercut-backup-20261206-225702`. Fresh source backup: `work/aftercut-backup-predeploy-20261207-220345`.
 
 Processing remains one laptop worker. NVENC API/driver mismatch falls back to CPU. GTA VI-specific detection has not been tested on actual GTA VI footage.
 

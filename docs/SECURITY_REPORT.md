@@ -22,3 +22,11 @@ Remaining release gates:
 - Privacy, terms and copyright pages are editable operational drafts; operator identity/contact and public-launch review remain necessary.
 
 No secret values, private recordings, session databases or model binaries should be committed. `.env.example` contains empty placeholders only.
+
+## Deployment preflight — 7 December 2026
+
+Re-ran `python -B -m unittest discover -s tests -v`: 15/15 passed after fixing a repeatable Windows child-process cancellation delay. Cancellation now attempts a bounded process-tree kill and falls back to terminating the direct child. Both `node --check static/site.js` and `node --check static/studio.js` passed. `npm run test:database` passed using the pinned PGlite 0.6.1 dependency installed in a separate temporary workspace; the project tree was not given a `node_modules` directory. `git diff --check` passed with a line-ending warning for `resources.py`.
+
+A filename-only credential-pattern scan found no matches in tracked files or available Git history. `.env` was not printed or added to the scan output. The local HTTP site did not answer during preflight, so homepage, auth, responsive layout, and live API behavior were not verified in a browser. GitHub visibility and Netlify account settings were not independently verified; GitHub CLI/Netlify CLI are absent, and outbound GitHub DNS resolution failed.
+
+Public deployment remains blocked. The current static frontend depends on same-origin Python routes and protected video transfers; Netlify's external proxy timeout and free tunnel bandwidth/terms do not meet the app's 8 GB upload and media-delivery requirements. No Netlify configuration, Supabase redirect change, tunnel, or public exposure was made. See `DEPLOYMENT.md` for the current tunnel review.

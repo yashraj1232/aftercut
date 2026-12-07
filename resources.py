@@ -66,12 +66,17 @@ def metrics():
 
 def terminate(process):
     if process.poll() is None:
-        # This is a child created by this job. Kill its downloader/FFmpeg children as well.
         if shutil.which("taskkill"):
-            subprocess.run(["taskkill","/PID",str(process.pid),"/T","/F"],capture_output=True,timeout=10,
-                           creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-        else:
-            process.kill()
+            try:
+                subprocess.run(["taskkill","/PID",str(process.pid),"/T","/F"],capture_output=True,timeout=3,
+                               creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+            except (OSError,subprocess.SubprocessError):
+                pass
+        if process.poll() is None:
+            try:
+                process.kill()
+            except OSError:
+                pass
 
 
 class Job:
