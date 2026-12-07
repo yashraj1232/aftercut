@@ -109,11 +109,13 @@ async function authPage(){
  const title=signup?"Create your account":forgot?"Reset your password":reset?"Choose a new password":"Welcome back";
  if(reset&&!(await requireAccount()))return;
  page.innerHTML=`<section class="auth-layout"><h1>${title}</h1><p>${signup?"Verify your email to unlock 15 free video credits per month.":forgot?"We’ll email you a link to reset your password.":"Your next highlight is waiting."}</p>${notice()}
+ ${signup?'<p class="intro">Password must be 12–128 characters. After signup, verify the email before logging in.</p>':""}
  <form id="auth-form" class="account-form">
  ${!reset?'<label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>':""}
  ${!forgot?`<label>Password<input name="password" type="password" autocomplete="${signup||reset?"new-password":"current-password"}" minlength="12" maxlength="128" required></label>`:""}
  <div id="captcha"></div><button class="button primary">${signup?"Create account":forgot?"Send reset link":reset?"Update password":"Log in"}</button>${message()}</form>
- ${!reset&&!forgot?'<button id="google-login" class="button secondary" style="width:100%;margin-top:12px">Continue with Google</button>':""}
+ ${!reset&&!forgot&&configuration.google_enabled?'<button id="google-login" class="button secondary" style="width:100%;margin-top:12px">Continue with Google</button>':""}
+ ${!reset&&!forgot&&configuration.auth_mode==="supabase"&&!configuration.google_enabled?'<p class="intro">Google signup is not enabled for this project yet. Use email, or configure Google OAuth in Supabase Auth.</p>':""}
  <div class="auth-links"><a href="${signup?"/login":"/signup"}">${signup?"Already registered? Log in":"Create an account"}</a><a href="/forgot-password">Forgot password?</a></div></section>`;
  let captchaToken="";
  if(configuration.turnstile_site_key){

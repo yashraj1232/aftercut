@@ -5,5 +5,7 @@
 - Connected the existing local Aftercut server to the user's free Supabase project using current publishable and opaque secret key formats. The server-only key is stored only in ignored `.env`; `AUTH_MODE=supabase` is active.
 - Applied Supabase migrations `001_saas.sql` and `002_admin_stats.sql` from the dashboard SQL editor. Verified target tables and a server-key REST read; anonymous/publishable access to private profiles was denied by RLS.
 - Verified hosted Auth settings: email enabled, confirmation required, Google disabled.
-- Latest checks: Python security tests 11/11; Supabase public settings 200; service-role profiles read 200; local health 200; login 200; unauthenticated dashboard redirected to login; `git diff --check` passed.
+- Fixed Supabase Auth URLs with guardian approval: Site URL is `http://127.0.0.1:8766`; exact callback allowlist entry is `http://127.0.0.1:8766/auth/callback`.
+- Signup diagnostics: form now states the 12–128 character password requirement, hides the unavailable Google button and explains how to enable it; backend rejects Google OAuth clearly when disabled and gives actionable signup/auth errors.
+- Latest checks: Python security tests 12/12; service config reports Supabase connected and Google disabled; local health 200; signup page 200 and visually verified; unauthenticated dashboard redirected to login; `git diff --check` passed.
 - Real billing and public deployment remain disabled. No paid API or runtime dependency was added.

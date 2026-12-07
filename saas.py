@@ -94,7 +94,14 @@ class SaaS:
 
     def dispatch(self,handler,path):
         if path=="/api/config":
+            google_enabled=False
+            if not self.auth.local:
+                try:
+                    google_enabled=self.auth.google_enabled()
+                except accounts.AccountError:
+                    pass
             handler.json_response({"auth_mode":config.AUTH_MODE,"configured":config.CONFIGURED,
+                                  "google_enabled":google_enabled,
                                   "turnstile_site_key":config.TURNSTILE_SITE_KEY,"payments":PAYMENTS})
             return True
         if path.startswith("/api/auth/"):

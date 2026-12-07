@@ -69,7 +69,15 @@ def remote(path, body=None, method=None, token=None, service=False):
         if message in safe:
             raise AccountError(message, 409 if "queue" in message else 403) from None
         if path.startswith("/auth/"):
-            raise AccountError("Authentication failed. Check your details and email verification.", 401) from None
+            if "/signup" in path:
+                if exc.code == 429:
+                    raise AccountError("Supabase signup rate limit reached. Wait a few minutes before retrying.", 429) from None
+                if exc.code in {400, 422}:
+                    raise AccountError("Supabase rejected signup. Check the local callback allow-list and use a password of at least 12 characters.", exc.code) from None
+                raise AccountError("Supabase could not complete signup or send its verification email. Check Auth email delivery and URL Configuration.", 503) from None
+            if exc.code == 429:
+                raise AccountError("Supabase authentication rate limit reached. Wait a few minutes before retrying.", 429) from None
+            raise AccountError("Sign-in failed. Check your details and confirm your email address.", 401) from None
         raise AccountError("The account database request failed. Check the migration and server configuration.", 503) from None
     except (URLError, TimeoutError):
         raise AccountError("The account service is temporarily unavailable.", 503) from None
@@ -84,6 +92,7 @@ class Accounts:
         self.local = config.AUTH_MODE == "local"
         self.lock = threading.RLock()
         self.pending = {}
+        self.provider_cache = (0.0, False)
         config.RUNTIME.mkdir(exist_ok=True)
         self.db = config.RUNTIME / "sessions.sqlite"
         with self.connect() as db:
@@ -182,6 +191,19 @@ class Accounts:
         if not verified.get("success"):
             raise AccountError("Complete the bot verification.",403)
 
+    def google_enabled(self):
+        now = time.monotonic()
+        with self.lock:
+            expires, enabled = self.provider_cache
+            if expires > now:
+                return enabled
+        settings = remote("/auth/v1/settings")
+        external = settings.get("external", {}) if isinstance(settings, dict) else {}
+        enabled = bool(external.get("google")) if isinstance(external, dict) else False
+        with self.lock:
+            self.provider_cache = (now + 60, enabled)
+        return enabled
+
     def auth_action(self, handler, action, values):
         if self.local or not config.CONFIGURED:
             raise AccountError("Connect your Supabase project using the setup guide to enable accounts.",503)
@@ -189,6 +211,12 @@ class Accounts:
         # Verifying it here as well would consume it twice and reject valid users.
         if action == "google":
             self.bot_check(handler, values)
+            try:
+                enabled = self.google_enabled()
+            except AccountError:
+                raise AccountError("Could not check Google sign-in setup. Try again shortly.", 503) from None
+            if not enabled:
+                raise AccountError("Google sign-in is not enabled. Configure a Google OAuth client in Supabase Auth > Sign In / Providers.", 503)
         if action in {"login","signup","forgot"} and config.PUBLIC_BETA and not values.get("captcha"):
             raise AccountError("Complete the bot verification.",403)
         if action in {"login","signup","forgot"}:

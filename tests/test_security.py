@@ -145,6 +145,17 @@ class BoundaryTests(unittest.TestCase):
             self.assertEqual(self.request("/api/projects/"+self.ID+"/cancel",{},csrf=False)[0],403)
             self.assertEqual(self.request("/api/projects/"+self.ID+"/cancel",{},origin="https://evil.test")[0],403)
 
+    def test_google_signup_reports_disabled_provider(self):
+        with tempfile.TemporaryDirectory() as temp, \
+             patch.object(config,"AUTH_MODE","supabase"), \
+             patch.object(config,"CONFIGURED",True), \
+             patch.object(config,"PUBLIC_BETA",False), \
+             patch.object(config,"RUNTIME",Path(temp)), \
+             patch.object(accounts,"remote",return_value={"external":{"google":False}}):
+            auth=accounts.Accounts()
+            with self.assertRaisesRegex(accounts.AccountError,"Google sign-in is not enabled"):
+                auth.auth_action(None,"google",{})
+
     def test_billing_and_path_traversal(self):
         self.assertEqual(self.request("/api/billing/checkout",{})[0],403)
         self.assertEqual(self.request("/api/webhooks/razorpay",{})[0],403)
