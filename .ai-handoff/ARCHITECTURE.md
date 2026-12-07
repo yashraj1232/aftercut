@@ -14,3 +14,4 @@ Project root: `outputs/aftercut`. Python standard-library server binds loopback 
 Commands from project root: `python -B server.py`; tests: `python -B -m unittest discover -s tests -v`. No new runtime dependency was installed. Existing development checks include PGlite 0.6.1 and Playwright-core 1.65.2. Unreal is unnecessary for this browser-native site.
 
 The app is local-only. Payments are disabled; do not expose it publicly without a separate security review and user approval.
+- Git backup: private remote `https://github.com/yashraj1232/aftercut`, branch `master`. Handoff docs and source are tracked; `.env`, sessions, recordings and user media are excluded. Initial remote checkpoint: `970c1f9` (7 Dec 2026).

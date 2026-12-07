@@ -8,3 +8,5 @@
 6. Improve manual re-render cancellation/thermal supervision, stuck-job recovery, ETA and log rotation; run measured hardware tests.
 7. Live launch is requested but currently blocked: obtain a guardian-managed domain/Cloudflare zone and agreed access scope; configure Turnstile, HTTPS `APP_ORIGIN` and exact Supabase redirects; install/manage Cloudflare Tunnel only after Access policy and a dedicated restricted Windows service account are ready. Harden proxy limits and processor isolation; complete live auth/SMTP, hosted RLS/concurrency and backup-restore checks plus independent security review before opening signups. Keep `PUBLIC_BETA=false` and payments disabled until then.
 8. Billing adapters/webhooks, storage quotas, distributed rate limiting, pagination and durable analytics remain future work.
+
+GitHub backup is complete at `https://github.com/yashraj1232/aftercut` (`master`, currently tracking `origin/master`). No source edits are pending from the backup step. Continue with the numbered next tasks above.

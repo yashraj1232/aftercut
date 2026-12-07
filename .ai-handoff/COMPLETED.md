@@ -13,3 +13,4 @@
 - Read-only Supabase check after the user's screenshots showed 1 Auth user and 1 verified user; no email or UUID was read. The callback fix is live after restarting the app server.
 - Latest checks: Python security tests 15/15; targeted Windows CSRF/range test passed on isolated rerun; `node --check static/site.js`; local `/api/config` reports `auth_mode=supabase`, `google_enabled=false`; served `/static/site.js` contains the Google button and setup note; login page returns 200; `git diff --check` passed.
 - Real billing and public deployment remain disabled. No paid API or runtime dependency was added.
+- Created private GitHub repository `yashraj1232/aftercut` and pushed checkpoint `970c1f9` to `master`; GitHub confirmed the private visibility and project files. `.env` is ignored and was not pushed; targeted credential-pattern scans of tracked content/history had no matches.
