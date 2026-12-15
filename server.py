@@ -33,7 +33,8 @@ IDENTIFIER = "[0-9a-f]{32}"
 CLIP_FILE = r"(?:clip-\d+|preview-[0-9a-f]{32}|export-[0-9a-f]{32})\.(?:mp4|jpg|srt)"
 PROFILES = {"balanced", "action", "reactions"}
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-        ".css": "text/css; charset=utf-8", ".srt": "application/x-subrip; charset=utf-8",
+        ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+        ".srt": "application/x-subrip; charset=utf-8",
         ".mp4": "video/mp4", ".ttf": "font/ttf"}
 
 

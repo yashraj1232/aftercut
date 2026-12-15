@@ -12,8 +12,8 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const media = file => `/media/${state.project.id}/${file}`;
 
 async function api(url, body) {
-  const response = await fetch(url, body === undefined ? {cache: "no-store"} : {
-    method: "POST", headers: {"Content-Type": "application/json", "X-Aftercut-Request":"1"}, body: JSON.stringify(body),
+  const response = await fetch(url, body === undefined ? {cache: "no-store", headers: {"ngrok-skip-browser-warning":"1"}} : {
+    method: "POST", headers: {"Content-Type": "application/json", "X-Aftercut-Request":"1","ngrok-skip-browser-warning":"1"}, body: JSON.stringify(body),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "Aftercut could not complete the request.");
@@ -90,7 +90,7 @@ function uploadFile() {
     xhr.open("POST", "/api/upload");
     xhr.responseType = "json";
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
-    xhr.setRequestHeader("X-Aftercut-Request", "1");
+    xhr.setRequestHeader("X-Aftercut-Request", "1"); xhr.setRequestHeader("ngrok-skip-browser-warning", "1");
     xhr.setRequestHeader("X-Filename", encodeURIComponent(state.file.name));
     xhr.setRequestHeader("X-Analysis", JSON.stringify(currentOptions()));
     xhr.upload.onprogress = event => {

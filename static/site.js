@@ -10,8 +10,8 @@ const heading=(title,subtitle,action="")=>`<div class="page-heading"><div><h1>${
 const message=()=>'<p class="form-status" role="status"></p>';
 
 async function api(path,body) {
- const response=await fetch(path,body===undefined?{cache:"no-store"}:{
-  method:"POST",headers:{"Content-Type":"application/json","X-Aftercut-Request":"1"},body:JSON.stringify(body)});
+ const response=await fetch(path,body===undefined?{cache:"no-store",headers:{"ngrok-skip-browser-warning":"1"}}:{
+  method:"POST",headers:{"Content-Type":"application/json","X-Aftercut-Request":"1","ngrok-skip-browser-warning":"1"},body:JSON.stringify(body)});
  const data=await response.json().catch(()=>({error:"The server returned an unexpected response."}));
  if(!response.ok){const error=new Error(data.error||"Request failed.");error.status=response.status;throw error}
  return data;

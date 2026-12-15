@@ -1,0 +1,11 @@
+/*.html
+  Content-Type: text/html; charset=UTF-8
+
+/static/*.js
+  Content-Type: application/javascript; charset=UTF-8
+
+/static/*.css
+  Content-Type: text/css; charset=UTF-8
+
+/static/*.json
+  Content-Type: application/json; charset=UTF-8
